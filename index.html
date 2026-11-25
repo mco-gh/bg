@@ -125,11 +125,17 @@
 
       <div class="board-wrap">
         <div id="board"></div>
-        <div class="over" id="over" hidden>
-          <div class="confetti" id="confetti" aria-hidden="true"></div>
-          <p class="over-title" id="over-title"></p>
-          <p class="over-sub" id="over-sub"></p>
-          <button class="btn primary" type="button" id="again">Play again</button>
+        <div class="confetti" id="confetti" aria-hidden="true"></div>
+        <div class="over" id="over" role="status" hidden>
+          <span class="over-icon" id="over-icon" aria-hidden="true"></span>
+          <div class="over-words">
+            <p class="over-title" id="over-title"></p>
+            <p class="over-sub" id="over-sub"></p>
+          </div>
+          <div class="over-actions">
+            <button class="btn small primary" type="button" id="again">Play again</button>
+          </div>
+          <button class="over-close" type="button" id="over-close" aria-label="Close">×</button>
         </div>
       </div>
 
@@ -139,6 +145,7 @@
         <span class="pips" id="pips-me"></span>
         <p class="status" id="status" role="status"></p>
         <div class="actions">
+          <button class="btn small primary" type="button" id="show-result" hidden>Show result</button>
           <button class="btn primary" type="button" id="roll" hidden><span aria-hidden="true">🎲</span> Roll</button>
           <button class="btn ghost" type="button" id="undo" hidden>Undo</button>
           <button class="btn primary" type="button" id="done" hidden>Done</button>

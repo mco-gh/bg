@@ -87,6 +87,7 @@ let rolling = false;      // dice are tumbling
 let moving = false;       // a multi-dice move is being played out
 let peerHere = false;
 let celebrated = false;
+let overClosed = false;   // the result popup was closed for this game
 let solo = null;          // the computer's level when playing it, else null
 let thinking = false;     // the computer is taking its turn
 
@@ -358,6 +359,8 @@ async function begin(fresh) {
   rolling = moving = thinking = false;
   selected = null;
   celebrated = false;
+  overClosed = false;
+  $('confetti').replaceChildren();
   show('game');
   board.setView(me);
   $('game').classList.toggle('solo', Boolean(solo));
@@ -442,7 +445,8 @@ function render() {
   paths = selected === null ? new Map() : BG.pathsFrom(game, selected);
   board.setHints({ movable, selected, targets: [...paths.keys()] });
 
-  $('over').hidden = phase !== 'over';
+  $('over').hidden = phase !== 'over' || overClosed;
+  $('show-result').hidden = phase !== 'over' || !overClosed;
   if (phase === 'over') celebrate();
   if (solo && !myTurn && phase !== 'over' && !busy && !thinking) computerTurn();
 }
@@ -503,6 +507,16 @@ $('done').addEventListener('click', () => {
   render();
 });
 
+$('over-close').addEventListener('click', () => {
+  overClosed = true;
+  render();
+});
+
+$('show-result').addEventListener('click', () => {
+  overClosed = false;
+  render();
+});
+
 $('again').addEventListener('click', () => {
   if (game?.phase !== 'over') return;
   if (solo) return startGame();
@@ -514,11 +528,15 @@ $('again').addEventListener('click', () => {
 function celebrate() {
   const won = game.winner === me;
   const kind = BG.winKind(game.board, game.winner);
-  $('over-title').textContent = won ? 'You win! 🎉' : solo ? 'The computer wins' : 'Your opponent wins';
+  $('over-title').textContent = won ? 'You win!' : solo ? 'The computer wins' : 'Your opponent wins';
   $('over-sub').textContent = kind === 'single' ? (won ? 'Nicely played.' : 'Good game. Fancy a rematch?')
     : `That’s a ${kind}${won ? '!' : '. Ouch.'}`;
+  $('over').dataset.outcome = won ? 'won' : 'lost';
+  $('over-icon').textContent = won ? '🏆' : '🏳️';
   if (celebrated) return;
   celebrated = true;
+  // On a short screen, bring the result (and the board under it) into view.
+  requestAnimationFrame(() => $('over').scrollIntoView({ block: 'nearest' }));
   const confetti = $('confetti');
   confetti.replaceChildren();
   if (!won) return;
