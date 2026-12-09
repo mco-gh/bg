@@ -21,10 +21,10 @@ const key = (b) => `${b.pts.join(',')}|${b.bar}|${b.off}`;
  * there. Applies the rules: use as many dice as possible, and if only one of
  * two different dice can be used, it must be the larger.
  */
-export function turns(board, side, dice) {
+export function turns(board, side, dice, fourDoubles = true) {
   // Larger die first, so when two orders reach the same position the kept one
   // uses the larger die (which the rules require when only one die can be played).
-  const left = dice[0] === dice[1] ? [dice[0], dice[0], dice[0], dice[0]] : dice.slice().sort((x, y) => y - x);
+  const left = dice[0] === dice[1] && fourDoubles ? [dice[0], dice[0], dice[0], dice[0]] : dice.slice().sort((x, y) => y - x);
   const leaves = new Map();
   const seen = new Set();
   let most = 0;
@@ -191,13 +191,13 @@ function gaussian() {
 }
 
 /** The opponent's best reply to every roll, averaged: how good `board` is for `side` a roll later. */
-function lookahead(board, side) {
+function lookahead(board, side, fourDoubles = true) {
   const other = 1 - side;
   let total = 0;
   for (const [a, b, weight] of ROLLS) {
     let best = -Infinity;
     let worstForUs = 0;
-    for (const t of turns(board, other, [a, b])) {
+    for (const t of turns(board, other, [a, b], fourDoubles)) {
       const theirs = evaluate(t.board, other, side);
       if (theirs > best) {
         best = theirs;
@@ -210,16 +210,16 @@ function lookahead(board, side) {
 }
 
 /** The moves the computer plays at this level, in order. */
-export function chooseMoves(board, side, dice, levelId) {
+export function chooseMoves(board, side, dice, levelId, { fourDoubles = true } = {}) {
   const level = LEVELS.find((l) => l.id === levelId) ?? LEVELS[3];
-  const options = turns(board, side, dice);
+  const options = turns(board, side, dice, fourDoubles);
   if (options.length === 1) return options[0].moves;
   const other = 1 - side;
   for (const t of options) t.score = evaluate(t.board, side, other) + level.noise * gaussian();
   options.sort((x, y) => y.score - x.score);
   if (level.lookahead) {
     const shortlist = options.slice(0, 6);
-    for (const t of shortlist) t.score = lookahead(t.board, side);
+    for (const t of shortlist) t.score = lookahead(t.board, side, fourDoubles);
     shortlist.sort((x, y) => y.score - x.score);
     return shortlist[0].moves;
   }

@@ -75,6 +75,22 @@ for (const radio of document.querySelectorAll('input[name="direction"]')) {
   });
 }
 
+// ── Rules ────────────────────────────────────────────────────────────────────
+// Doubles play four times unless this browser has turned that off. It is read
+// when a game starts: the host's choice goes to the guest with the opening roll.
+let fourDoubles = true;
+try { fourDoubles = localStorage.getItem('bg-four-doubles') !== 'off'; } catch {}
+$('four-doubles').checked = fourDoubles;
+$('four-doubles').addEventListener('change', (event) => {
+  fourDoubles = event.target.checked;
+  try {
+    if (fourDoubles) localStorage.removeItem('bg-four-doubles');
+    else localStorage.setItem('bg-four-doubles', 'off');
+  } catch {}
+  if (game && game.fourDoubles !== fourDoubles && game.phase !== 'over') toast('The new rule starts with your next game.');
+});
+const doublesTwice = () => game?.fourDoubles === false;
+
 // ── State ────────────────────────────────────────────────────────────────────
 let link = null;          // the connection, or null
 let host = false;
@@ -316,7 +332,7 @@ async function computerTurn() {
   await sleep(450);
   if (!still()) return;
   const started = performance.now();
-  const moves = chooseMoves(game.board, game.turn, game.dice, solo);
+  const moves = chooseMoves(game.board, game.turn, game.dice, solo, { fourDoubles: !doublesTwice() });
   await sleep(Math.max(0, 350 - (performance.now() - started)));
   for (const move of moves) {
     if (!still()) return;
@@ -348,8 +364,8 @@ const send = (message) => link?.send(message);
 const sendSync = () => send({ t: 'sync', hostSide: me, game });
 
 function startGame() {
-  game = BG.newGame(BG.openingDice());
-  send({ t: 'start', hostSide: me, dice: game.dice });
+  game = BG.newGame(BG.openingDice(), { fourDoubles });
+  send({ t: 'start', hostSide: me, dice: game.dice, fourDoubles });
   begin(true);
 }
 
@@ -374,6 +390,8 @@ async function begin(fresh) {
   $('leave-text').textContent = solo ? 'This game ends here.' : 'The game ends for both of you and can’t be resumed.';
   $('chip-me').className = `chip-face ${me ? 'b' : 'a'}`;
   $('chip-them').className = `chip-face ${me ? 'a' : 'b'}`;
+  $('rule-badge').hidden = !doublesTwice();
+  if (fresh && doublesTwice()) toast('House rule: doubles are played twice, not four times.');
   if (!fresh) return render();
   rolling = true;
   render();
@@ -385,7 +403,7 @@ async function begin(fresh) {
 }
 
 function shownDice() {
-  const double = game.dice.length === 2 && game.dice[0] === game.dice[1];
+  const double = game.dice.length === 2 && game.dice[0] === game.dice[1] && !doublesTwice();
   const values = double ? Array(4).fill(game.dice[0]) : game.dice;
   const left = game.left.slice();
   const used = values.map((v) => {
@@ -560,7 +578,7 @@ function onMessage(message) {
     case 'start':
       if (host || !isDice(message.dice) || message.dice[0] === message.dice[1]) return;
       me = message.hostSide === 0 ? 1 : 0;
-      game = BG.newGame(message.dice);
+      game = BG.newGame(message.dice, { fourDoubles: message.fourDoubles !== false });
       return begin(true);
     case 'sync':
       if (host || !message.game?.board) return;

@@ -645,3 +645,14 @@ body:has(#lobby[hidden]) .copyright { display: none; }
     .over::after { display: none; }
   }
 }
+
+/* ── Rules ── */
+.rules legend { font-weight: 800; padding: 0; margin-block-end: .5rem; }
+.rule-row { display: flex; align-items: flex-start; gap: .7rem; cursor: pointer; line-height: 1.35; }
+.rule-row input { inline-size: 1.3rem; block-size: 1.3rem; margin: .1rem 0 0; flex: none; cursor: pointer; }
+.rule-row small { color: var(--ink-soft); font-size: .84rem; }
+.rules .help { margin-block-start: .5rem; }
+.rule-badge {
+  padding: .1rem .55rem; border-radius: 999px; font-size: .75rem; font-weight: 800; white-space: nowrap;
+  background: color-mix(in oklab, var(--sun), transparent 65%); color: var(--ink);
+}

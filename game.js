@@ -133,9 +133,14 @@ export function winKind(board, winner) {
 // ── A game in progress ───────────────────────────────────────────────────────
 // phase: 'roll' (the player to move must roll), 'move', or 'over'.
 
-/** The opening roll: side 0 threw dice[0], side 1 threw dice[1]; higher starts with both. */
-export function newGame(dice) {
+/**
+ * The opening roll: side 0 threw dice[0], side 1 threw dice[1]; higher starts with both.
+ * fourDoubles: the standard rule, a double is played four times. With it off (a
+ * house rule), a double is played twice, like any other roll.
+ */
+export function newGame(dice, { fourDoubles = true } = {}) {
   return {
+    fourDoubles,
     board: startingBoard(),
     turn: dice[0] > dice[1] ? 0 : 1,
     phase: 'move',
@@ -149,7 +154,8 @@ export function newGame(dice) {
 
 export function roll(game, dice) {
   game.dice = dice.slice();
-  game.left = dice[0] === dice[1] ? Array(4).fill(dice[0]) : dice.slice();
+  const four = dice[0] === dice[1] && game.fourDoubles !== false;   // games saved before the rule existed have none
+  game.left = four ? Array(4).fill(dice[0]) : dice.slice();
   game.history = [];
   game.opening = false;
   game.phase = 'move';

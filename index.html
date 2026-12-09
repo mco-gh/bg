@@ -143,6 +143,7 @@
         <span class="chip-face" id="chip-me" aria-hidden="true"></span>
         <span class="seat-name">You</span>
         <span class="pips" id="pips-me"></span>
+        <span class="rule-badge" id="rule-badge" title="House rule: a double is played twice, not four times" hidden>Doubles ×2</span>
         <p class="status" id="status" role="status"></p>
         <div class="actions">
           <button class="btn small primary" type="button" id="show-result" hidden>Show result</button>
@@ -215,6 +216,15 @@
       </label>
     </fieldset>
 
+    <fieldset class="rules">
+      <legend>Rules</legend>
+      <label class="rule-row">
+        <input type="checkbox" id="four-doubles" checked>
+        <span><strong>Doubles are played four times</strong><br><small>The standard rule. Turn it off to play a double twice, like any other roll.</small></span>
+      </label>
+      <p class="help">Applies from your next game. With a friend, the player who starts the game sets the rules.</p>
+    </fieldset>
+
     <fieldset class="themes">
       <legend>Themes</legend>
       <div class="theme-list" id="theme-list"></div>
@@ -256,6 +266,7 @@
       <li>Your home is at the bottom of the board: on the right if you move counter-clockwise, on the left if you move clockwise (choose in Settings). Move your checkers around the board towards it, then bear them off into the tray.</li>
       <li>Roll, then tap a glowing checker and tap where it should land. You can chain both dice in one tap.</li>
       <li>Land on a single opposing checker to send it to the bar. A point with two or more is closed to you.</li>
+      <li>Roll a double and you play that number four times. (A house rule in Settings plays doubles just twice; whoever starts the game decides.)</li>
       <li>You must use as many dice as you can. <strong>Undo</strong> takes a move back; <strong>Done</strong> ends your turn.</li>
       <li>The first to bear off all fifteen checkers wins.</li>
       <li>On a phone or tablet, turn it sideways during a game: the board fills the screen, with the dice buttons and chat beside it.</li>
