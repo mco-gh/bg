@@ -2,6 +2,7 @@
 // 1500 × 1000 grid and scaled with container units in CSS, so the board is
 // sharp at any size. Checkers and dice are long-lived elements that are only
 // ever given new coordinates, which is what lets CSS glide them into place.
+import { t, tn } from './i18n.js';
 import { countAt, posOf } from './game.js';
 
 const CHECKER = 84;
@@ -191,15 +192,14 @@ export class Board {
 
   #describe() {
     const b = this.board;
-    const mine = (n) => `${n} of your checkers`;
-    const theirs = (n) => `${n} of your opponent’s checkers`;
     this.points.forEach((point, i) => {
       const own = countAt(b, this.me, i);
       const opp = countAt(b, 1 - this.me, i);
-      point.setAttribute('aria-label', `Point ${posOf(this.me, i)}: ${own ? mine(own) : opp ? theirs(opp) : 'empty'}`);
+      const p = posOf(this.me, i);
+      point.setAttribute('aria-label', own ? tn('point.mine', own, { p }) : opp ? t('point.theirs', { p, n: opp }) : t('point.empty', { p }));
     });
-    this.barSpot.setAttribute('aria-label', `Bar: ${mine(b.bar[this.me])}, ${theirs(b.bar[1 - this.me])}`);
-    this.offSpot.setAttribute('aria-label', `Home tray: ${b.off[this.me]} of your checkers borne off`);
+    this.barSpot.setAttribute('aria-label', t('bar', { mine: b.bar[this.me], theirs: b.bar[1 - this.me] }));
+    this.offSpot.setAttribute('aria-label', t('tray', { n: b.off[this.me] }));
   }
 
   /** Mark what can be picked up, what is picked up, and where it may land. */
@@ -243,7 +243,7 @@ export class Board {
       die.classList.toggle('used', Boolean(used[k]));
       die.classList.remove('tumble');
     });
-    this.diceBox.setAttribute('aria-label', values.length ? `Dice: ${values.join(', ')}` : 'No dice rolled');
+    this.diceBox.setAttribute('aria-label', values.length ? t('dice', { values: values.join(', ') }) : t('dice.none'));
     if (!tumble || !values.length || calm()) return Promise.resolve();
 
     const live = this.dice.slice(0, values.length);

@@ -7,11 +7,11 @@
 import { movesForDie, applyMove, pipCount, posOf, indexOf, countAt } from './game.js';
 
 export const LEVELS = [
-  { id: 'beginner', name: 'Beginner', blurb: 'Still learning. Makes plenty of mistakes.', noise: 14 },
-  { id: 'casual', name: 'Casual', blurb: 'Knows the basics but misses a lot.', noise: 7 },
-  { id: 'intermediate', name: 'Intermediate', blurb: 'Solid play with the odd blunder.', noise: 3 },
-  { id: 'advanced', name: 'Advanced', blurb: 'Plays carefully and rarely gives much away.', noise: 0 },
-  { id: 'expert', name: 'Expert', blurb: 'Thinks a roll ahead. Bring your best game.', noise: 0, lookahead: true },
+  { id: 'beginner', noise: 14 },
+  { id: 'casual', noise: 7 },
+  { id: 'intermediate', noise: 3 },
+  { id: 'advanced', noise: 0 },
+  { id: 'expert', noise: 0, lookahead: true },
 ];
 
 const key = (b) => `${b.pts.join(',')}|${b.bar}|${b.off}`;
