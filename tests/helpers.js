@@ -33,6 +33,8 @@ const status = (page, text) => expect(page.getByText(text)).toBeVisible();
 async function move(page, from, to) {
   const before = await point(page, from).getAttribute('aria-label');
   await expect(async () => {
+    // On a busy computer the last try may only show now, and another would move a second checker.
+    if (await point(page, from).getAttribute('aria-label') !== before) return;
     await point(page, from).click();
     await (to === 'off' ? button(page, /^Home tray/) : point(page, to)).click();
     await expect(point(page, from)).not.toHaveAccessibleName(before, { timeout: 300 });
